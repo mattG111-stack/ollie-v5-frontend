@@ -53,9 +53,11 @@ export function askingText(
   t: (key: string, vars?: Record<string, string | number>) => string,
   short = false,
   exact = false,
+  basis?: string | null,
 ): string {
   if (asking != null && Number.isFinite(asking)) {
     const money = short ? fmtMoneyShort(asking) : exact ? fmtMoneyExact(asking) : fmtMoney(asking);
+    if (basis === "last advertised, less 3%") return t("price.working", { v: money });
     // "Enquiries over $699,000" is what the advertisement says, and the two
     // words are the whole difference between a price and a floor. Printing
     // "$699,000" alone turns a starting figure into an asking price — which is

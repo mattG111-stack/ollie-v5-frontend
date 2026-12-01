@@ -6,6 +6,7 @@ import { Suspense, useMemo, useState } from "react";
 import AppShell from "@/components/AppShell";
 import PropertiesTable from "@/components/PropertiesTable";
 import { useAuth } from "@/lib/auth";
+import { apiRaw } from "@/lib/api";
 
 // Same-origin only (see lib/api.ts) — never a cross-origin call, so no CORS.
 const API_BASE = "";
@@ -81,10 +82,7 @@ function AuditButton() {
     if (busy) return;
     setBusy(true);
     try {
-      const token = localStorage.getItem("ollie_token");
-      const res = await fetch(`${API_BASE}/api/properties/export.xlsx`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await apiRaw("/api/properties/export.xlsx");
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(text || `HTTP ${res.status}`);
@@ -127,10 +125,7 @@ function ExportButton() {
     if (busy) return;
     setBusy(true);
     try {
-      const token = localStorage.getItem("ollie_token");
-      const res = await fetch(`${API_BASE}/api/properties/export.csv`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const res = await apiRaw("/api/properties/export.csv");
       if (!res.ok) {
         const text = await res.text().catch(() => "");
         throw new Error(text || `HTTP ${res.status}`);

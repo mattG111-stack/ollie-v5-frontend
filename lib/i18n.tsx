@@ -349,7 +349,8 @@ const STRINGS: Dict = {
   // Shown under the price on a listing whose vendor has withdrawn theirs. It
   // states a fact about the listing — what it was advertised at, and when — so
   // the figure beside it is never mistaken for one the vendor is naming today.
-  "prop.wasListedAt": { en: "Listed at {v} on {d}, now by negotiation", zh: "{d} 标价 {v}，现为面议", ta: "{d} அன்று {v} என பட்டியலிடப்பட்டது, இப்போது பேச்சுவார்த்தை", gu: "{d} ના રોજ {v} માં યાદીબદ્ધ, હવે વાટાઘાટ દ્વારા", pa: "{d} ਨੂੰ {v} ਵਿੱਚ ਸੂਚੀਬੱਧ, ਹੁਣ ਗੱਲਬਾਤ ਦੁਆਰਾ", hi: "{d} को {v} में सूचीबद्ध, अब बातचीत द्वारा" },
+  "price.working": { en: "Est. working price {v}", zh: "参考估价 {v}" },
+  "prop.wasListedAt": { en: "Last recorded advertised price {v} on {d}", zh: "最近记录的挂牌价 {v}，日期 {d}" },
   "prop.byNegotiation": { en: "By negotiation", zh: "面议", ta: "பேச்சுவார்த்தை மூலம்", gu: "વાટાઘાટ દ્વારા", pa: "ਗੱਲਬਾਤ ਦੁਆਰਾ", hi: "बातचीत द्वारा" },
   "prop.listPrice": { en: "List price", zh: "标价", ta: "பட்டியல் விலை", gu: "યાદી કિંમત", pa: "ਸੂਚੀ ਮੁੱਲ", hi: "सूची मूल्य" },
   "prop.buyPriceRow": { en: "Est. buy price", zh: "预估买入价", ta: "மதிப்பிட்ட வாங்கும் விலை", gu: "અંદાજિત ખરીદ ભાવ", pa: "ਅਨੁਮਾਨਿਤ ਖਰੀਦ ਮੁੱਲ", hi: "अनुमानित खरीद मूल्य" },

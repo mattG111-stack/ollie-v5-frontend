@@ -19,6 +19,7 @@ export default function Pricing({p}) {return <>${page.slice(start,end)}</>}`,opt
 try {
  const {askingText}=await import(fmt.href);
  assert.equal(askingText(629500,'fixed',k=>k,false,true),'$629,500');
+ assert.equal(askingText(630000,'fixed',(_k,v)=>`Est. working price ${v.v}`,false,true,'last advertised, less 3%'),'Est. working price $630,000');
  assert.equal(askingText(629500,'guide',(_k,v)=>`Enquiries over ${v.v}`,false,true),'Enquiries over $629,500');
  const {default:Pricing}=await import(tmp.href);
  const base={buy_price:594000,fair_value:651000,range_low:625000,range_high:677000};
