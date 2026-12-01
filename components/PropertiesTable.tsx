@@ -479,7 +479,7 @@ function PropertyRow({ row: r }: { row: ForSaleRow }) {
       <td className="px-3 py-2.5 text-right tabular-nums text-xs">
         {r.floor_area_m2 ? `${Math.round(r.floor_area_m2)} m²` : "—"}
       </td>
-      <td className="px-3 py-2.5 text-right tabular-nums">{askingText(r.asking_price, r.listing_type, t, true)}</td>
+      <td className="px-3 py-2.5 text-right tabular-nums">{askingText(r.asking_price, r.listing_type, t, true, false, r.asking_basis)}</td>
       <td className="px-3 py-2.5 text-right tabular-nums font-semibold text-under">{fmtMoneyShort(r.buy_price)}</td>
       <td className="px-3 py-2.5 text-right tabular-nums">
         {r.is_premium ? <span className="text-faint text-xs">{t("ptable.premium")}</span> : fmtMoneyShort(r.fair_value)}

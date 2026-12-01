@@ -287,9 +287,9 @@ function Inner({ id }: { id: string }) {
                     "Asking —" claims we do not know; saying "Auction" is both
                     true and the more useful thing to a buyer. */}
                 <HeroChip>
-                  {p.asking_price != null
+                  {p.asking_price != null && p.asking_basis !== "last advertised, less 3%"
                     ? t("prop.askingChip", { v: fmtMoney(p.asking_price) })
-                    : askingText(p.asking_price, p.listing_type, t, false, true)}
+                    : askingText(p.asking_price, p.listing_type, t, false, true, p.asking_basis)}
                 </HeroChip>
                 <HeroChip>{t("prop.cvChip", { v: fmtMoney(p.cv_numeric) })}</HeroChip>
                 {p.confidence && (
@@ -521,7 +521,7 @@ function Inner({ id }: { id: string }) {
                 // so the number above can never read as one being asked today.
                 p.prior_asking_price ? (
                   <span style={{ display: "inline-block", textAlign: "right" }}>
-                    <span>{askingText(p.asking_price, p.listing_type, t, false, true)}</span>
+                    <span>{askingText(p.asking_price, p.listing_type, t, false, true, p.asking_basis)}</span>
                     <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: C.label, marginTop: 2 }}>
                       {t("prop.wasListedAt", {
                         v: fmtMoney(p.prior_asking_price),
@@ -534,7 +534,7 @@ function Inner({ id }: { id: string }) {
                     </span>
                   </span>
                 ) : (
-                  askingText(p.asking_price, p.listing_type, t, false, true)
+                  askingText(p.asking_price, p.listing_type, t, false, true, p.asking_basis)
                 )
               }
             />
@@ -623,7 +623,7 @@ function Inner({ id }: { id: string }) {
               Math.abs(p.third_party_valuation - p.asking_price) >= 1;
             type Tile = { label: string; value: number; sub?: string; ollie?: boolean; provider?: boolean; outlier?: number; pending?: boolean; logo?: string };
             const tiles: Tile[] = [];
-            if (p.asking_price != null) tiles.push({ label: t("prop.srcAsking"), value: p.asking_price });
+            if (p.asking_price != null) tiles.push({ label: p.asking_basis === "last advertised, less 3%" ? t("price.working", {v: ""}).trim() : t("prop.srcAsking"), value: p.asking_price });
             if (!p.is_premium && p.fair_value != null)
               tiles.push({ label: t("prop.srcApex"), value: p.fair_value, ollie: true });
             if (hgIndependent)

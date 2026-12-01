@@ -368,7 +368,7 @@ export default function DealFinder({
                   ))}
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "16px 26px", marginTop: 26 }}>
-                <HeroStat label={t("deal.listPrice")} value={askingText(hero.asking_price, hero.listing_type, t, true)} />
+                <HeroStat label={t("deal.listPrice")} value={askingText(hero.asking_price, hero.listing_type, t, true, false, hero.asking_basis)} />
                 <HeroStat label={t("deal.buyPrice")} value={fmtMoneyShort(hero.buy_price)} bright />
                 <HeroStat label={t("deal.estValue")} value={fmtMoneyShort(hero.fair_value)} />
               </div>
@@ -723,7 +723,7 @@ function DealCard({
           row and leaves a dead band through the middle of the card. */}
       <PriceChangeBadge change={r.asking_price_change} />
       <div className="deal-card__figures">
-        <Money label={t("deal.listPrice")} value={askingText(r.asking_price, r.listing_type, t, true)} muted strike />
+        <Money label={t("deal.listPrice")} value={askingText(r.asking_price, r.listing_type, t, true, false, r.asking_basis)} muted strike />
         <Money label={t("deal.estValue")} value={fmtMoneyShort(r.fair_value)} />
         <Money label={t("deal.buyPrice")} value={fmtMoneyShort(r.buy_price)} strong />
 
