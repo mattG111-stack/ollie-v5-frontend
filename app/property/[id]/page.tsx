@@ -21,7 +21,7 @@ import BuyersAgent from "@/components/BuyersAgent";
 import ValueAdd from "@/components/ValueAdd";
 import { C, Card, CardTitle, Eyebrow, HeroChip, MONO, Note, Row, SpecTile } from "@/components/apex";
 import { ComparableSale, ComparablesResponse, ForSaleRow, HistoryResponse, api } from "@/lib/api";
-import { askingText, fmtArea, fmtDayDate, fmtEpoch, fmtMoneyExact as fmtMoney, fmtMoneyShort, fmtPct } from "@/lib/format";
+import { isPriceGuide, askingText, fmtArea, fmtDayDate, fmtEpoch, fmtMoneyExact as fmtMoney, fmtMoneyShort, fmtPct } from "@/lib/format";
 import { translatePropertyType } from "@/lib/translations";
 import { hiRes } from "@/lib/img";
 import { useT } from "@/lib/i18n";
@@ -287,7 +287,7 @@ function Inner({ id }: { id: string }) {
                     "Asking —" claims we do not know; saying "Auction" is both
                     true and the more useful thing to a buyer. */}
                 <HeroChip>
-                  {p.asking_price != null && p.asking_basis !== "last advertised, less 3%"
+                  {p.asking_price != null && p.asking_basis !== "last advertised, less 3%" && !isPriceGuide(p.listing_type, p.asking_basis)
                     ? t("prop.askingChip", { v: fmtMoney(p.asking_price) })
                     : askingText(p.asking_price, p.listing_type, t, false, true, p.asking_basis)}
                 </HeroChip>
@@ -623,7 +623,7 @@ function Inner({ id }: { id: string }) {
               Math.abs(p.third_party_valuation - p.asking_price) >= 1;
             type Tile = { label: string; value: number; sub?: string; ollie?: boolean; provider?: boolean; outlier?: number; pending?: boolean; logo?: string };
             const tiles: Tile[] = [];
-            if (p.asking_price != null) tiles.push({ label: p.asking_basis === "last advertised, less 3%" ? t("price.working", {v: ""}).trim() : t("prop.srcAsking"), value: p.asking_price });
+            if (p.asking_price != null) tiles.push({ label: p.asking_basis === "last advertised, less 3%" ? t("price.working", {v: ""}).trim() : isPriceGuide(p.listing_type, p.asking_basis) ? t("price.guideLabel") : t("prop.srcAsking"), value: p.asking_price });
             if (!p.is_premium && p.fair_value != null)
               tiles.push({ label: t("prop.srcApex"), value: p.fair_value, ollie: true });
             if (hgIndependent)
@@ -1010,7 +1010,7 @@ function Inner({ id }: { id: string }) {
               />
               {comps.subject_ask_vs_cv != null && (
                 <Row
-                  label={t("prop.askingVsCv")}
+                  label={t(isPriceGuide(p.listing_type, p.asking_basis) ? "prop.guideVsCv" : "prop.askingVsCv")}
                   value={`${comps.subject_ask_vs_cv > 0 ? "+" : ""}${(
                     comps.subject_ask_vs_cv * 100
                   ).toFixed(1)}%`}
@@ -1087,6 +1087,7 @@ function Inner({ id }: { id: string }) {
                 <EstimatesCompare
                   ourValue={p.fair_value}
                   asking={p.asking_price}
+                  askingLabel={isPriceGuide(p.listing_type, p.asking_basis) ? t("price.guideLabel") : p.asking_basis === "last advertised, less 3%" ? t("price.working", {v: ""}).trim() : "ASKING"}
                   sellEstimate={null}
                   band={null}
                 />
@@ -1100,6 +1101,7 @@ function Inner({ id }: { id: string }) {
                 <SaleHistoryChart
                   sales={chartSales}
                   asking={p.asking_price}
+                  askingLabel={isPriceGuide(p.listing_type, p.asking_basis) ? t("price.guideLabel") : p.asking_basis === "last advertised, less 3%" ? t("price.working", {v: ""}).trim() : "ASKING"}
                   askingDate={p.listing_date}
                   ourValue={p.fair_value}
                   expectedSale={null}
@@ -1438,14 +1440,14 @@ function parseSaleHistory(raw: string | null): Array<{ date: string; price: numb
  * A horizontal value ladder puts the current estimates on one axis so their
  * relative positions (and the deal gap) read at a glance. */
 function EstimatesCompare({
-  ourValue, asking, sellEstimate, band,
+  ourValue, asking, sellEstimate, band, askingLabel = "ASKING",
 }: {
-  ourValue: number | null; asking: number | null; sellEstimate: number | null; band: number | null;
+  ourValue: number | null; asking: number | null; sellEstimate: number | null; band: number | null; askingLabel?: string;
 }) {
   const b = band && band > 0 ? band : 0;
   const items = ([
     ourValue && ourValue > 0 ? { key: "our", label: "OUR VALUE", value: ourValue, color: "#FF6B00", ink: "#A34400", big: true } : null,
-    asking && asking > 0 ? { key: "ask", label: "ASKING", value: asking, color: "#EF4444", ink: "#EF4444" } : null,
+    asking && asking > 0 ? { key: "ask", label: askingLabel, value: asking, color: "#EF4444", ink: "#EF4444" } : null,
     sellEstimate && sellEstimate > 0
       ? { key: "sell", label: "SELL EST.", value: sellEstimate, color: "#333A43", ink: "#333A43",
           lo: b ? sellEstimate * (1 - b) : null, hi: b ? sellEstimate * (1 + b) : null }

@@ -47,6 +47,10 @@ const METHOD_KEY: Record<string, string> = {
   negotiation: "price.negotiation",
 };
 
+export function isPriceGuide(listingType?: string | null, basis?: string | null): boolean {
+  return String(listingType || "").toLowerCase() === "guide" || basis === "enquiries over";
+}
+
 export function askingText(
   asking: number | null | undefined,
   listingType: string | null | undefined,
@@ -63,7 +67,7 @@ export function askingText(
     // "$699,000" alone turns a starting figure into an asking price — which is
     // the same fault as inventing one, arrived at by deleting words instead of
     // adding a number.
-    return String(listingType || "").toLowerCase() === "guide"
+    return isPriceGuide(listingType, basis)
       ? t("price.guide", { v: money })
       : money;
   }
