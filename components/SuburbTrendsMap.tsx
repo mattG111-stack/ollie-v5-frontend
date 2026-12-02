@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import { api } from "@/lib/api";
 import { mountStreet, streetChain } from "@/lib/basemap";
-import { askingText, fmtDayDate, fmtMoneyShort } from "@/lib/format";
+import { isPriceGuide, askingText, fmtDayDate, fmtMoneyShort } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 
 /* Suburb map for the trends page: live for-sale AND recent sold houses on one
@@ -125,7 +125,7 @@ export default function SuburbTrendsMap({ suburb, ptype, height = "70vh" }: { su
           const priceBody = isSold
             ? `${t("map.sold")} ${p.price ? fmtMoneyShort(p.price) : "—"}`
             : p.price != null
-              ? `${t("map.asking")} ${fmtMoneyShort(p.price)}`
+              ? isPriceGuide(p.listing_type) ? askingText(p.price, p.listing_type, t, true) : `${t("map.asking")} ${fmtMoneyShort(p.price)}`
               : askingText(null, p.listing_type, t, true);
           const priceLine = `${priceBody}${p.sold_date ? ` · ${fmtDayDate(p.sold_date)}` : ""}`;
           const tag = p.underpriced ? t("ptable.underpriced") : p.subdividable ? t("nav.subdividable") : "";

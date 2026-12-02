@@ -55,6 +55,7 @@ interface Props {
   sales: SalePoint[];
   asking: number | null;
   askingDate?: string | number | null;
+  askingLabel?: string;
   ourValue?: number | null;
   expectedSale?: number | null;
   expectedBand?: number | null;
@@ -72,7 +73,7 @@ interface Marker {
 }
 
 export default function SaleHistoryChart({
-  sales, asking, askingDate, ourValue, expectedSale, expectedBand,
+  sales, asking, askingDate, askingLabel = "ASKING", ourValue, expectedSale, expectedBand,
 }: Props) {
   const uid = "shc" + useId().replace(/[^a-zA-Z0-9]/g, "");
 
@@ -123,7 +124,7 @@ export default function SaleHistoryChart({
     if (ourValue && ourValue > 0)
       markers.push({ key: "our", y: yOf(ourValue), color: C.green, valColor: C.greenInk, label: "OUR VALUE", value: ourValue, r: 5.5 });
     if (asking && asking > 0)
-      markers.push({ key: "ask", y: yOf(asking), color: C.red, valColor: C.red, label: "ASKING", value: asking, r: 6.5 });
+      markers.push({ key: "ask", y: yOf(asking), color: C.red, valColor: C.red, label: askingLabel, value: asking, r: 6.5 });
     if (expectedSale && expectedSale > 0)
       markers.push({
         key: "sell", y: yOf(expectedSale), color: C.char, valColor: C.char, label: "SELL ESTIMATE", value: expectedSale, r: 5.5,
@@ -163,7 +164,7 @@ export default function SaleHistoryChart({
       linePts, areaD, bandRect, years, saleLabels,
       lastX, lastY, askY: asking ? yOf(asking) : null,
     };
-  }, [pts, tNow, asking, ourValue, expectedSale, expectedBand]);
+  }, [pts, tNow, asking, askingLabel, ourValue, expectedSale, expectedBand]);
 
   if (!layout) return null;
   const L = layout;

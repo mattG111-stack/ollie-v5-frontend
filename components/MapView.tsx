@@ -6,7 +6,7 @@ import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import { api } from "@/lib/api";
 import { mountStreet, streetChain } from "@/lib/basemap";
-import { askingText, fmtDayDate, fmtMoneyShort } from "@/lib/format";
+import { isPriceGuide, askingText, fmtDayDate, fmtMoneyShort } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 
 /**
@@ -220,12 +220,14 @@ function Legend({ color, label }: { color: string; label: string }) {
 function popupHtml(p: MapPoint, dataset: "for_sale" | "sold", t: (k: string, v?: any) => string) {
   const money = (v?: number | null) => (v == null ? "—" : fmtMoneyShort(v));
   const line2 = [p.suburb, p.beds ? t("map.bedsN", { n: p.beds }) : null].filter(Boolean).join(" · ");
-  const priceLabel = dataset === "sold" ? t("map.sold") : t("map.asking");
+  const priceLabel = dataset === "sold" ? t("map.sold") : isPriceGuide(p.listing_type) ? t("price.guideLabel") : t("map.asking");
   // A for-sale pin with no advertised price says how the house sells instead.
   // "Asking: —" claims we do not know, and "Asking: Auction" is not a sentence —
   // so the label is dropped and the method stands on its own.
   const priceLine =
-    dataset === "sold" || p.price != null
+    dataset === "for_sale" && isPriceGuide(p.listing_type)
+      ? `<div style="font-size:12px"><b>${escapeHtml(askingText(p.price, p.listing_type, t, true))}</b></div>`
+      : dataset === "sold" || p.price != null
       ? `<div style="font-size:12px">${priceLabel}: <b>${money(p.price)}</b></div>`
       : `<div style="font-size:12px"><b>${escapeHtml(askingText(null, p.listing_type, t, true))}</b></div>`;
   const href = `/property/${p.id}`;

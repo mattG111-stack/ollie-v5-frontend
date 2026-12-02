@@ -996,6 +996,8 @@ const STRINGS: Dict = {
   // Shown in place of a price on a listing that has none, because it is being
   // sold a way that does not have one. See askingText in lib/format.ts.
   "filter.zonePlaceholder": { en: "All zones", zh: "所有分区", ta: "அனைத்து மண்டலங்கள்", gu: "બધા ઝોન", pa: "ਸਾਰੇ ਜ਼ੋਨ", hi: "सभी ज़ोन" },
+  "price.guideLabel": { en: "Price guide", zh: "价格指引", ta: "விலை வழிகாட்டி", gu: "કિંમત માર્ગદર્શિકા", pa: "ਕੀਮਤ ਮਾਰਗਦਰਸ਼ਕ", hi: "मूल्य संकेत" },
+  "prop.guideVsCv": { en: "Price guide vs CV", zh: "价格指引对比政府估价" },
   "price.guide": { en: "Enquiries over {v}", zh: "价格咨询超过 {v}", ta: "{v} க்கு மேல் விசாரணைகள்", gu: "{v} થી વધુ પૂછપરછ", pa: "{v} ਤੋਂ ਵੱਧ ਪੁੱਛਗਿੱਛ", hi: "{v} से अधिक पूछताछ" },
   "price.auction": { en: "Auction", zh: "拍卖", ta: "ஏலம்", gu: "હરાજી", pa: "ਨੀਲਾਮੀ", hi: "नीलामी" },
   "price.tender": { en: "Tender", zh: "招标", ta: "டெண்டர்", gu: "ટેન્ડર", pa: "ਟੈਂਡਰ", hi: "निविदा" },
