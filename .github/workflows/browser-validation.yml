@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: mattG111-stack/olliev6
-          ref: 7bebe1be02764fb8e7e932c9c10addbd7a06ff64
+          ref: 8b15e9da612ac235da6c5170ed7c3f27dcbe14b9
           path: backend
           persist-credentials: false
       - uses: actions/setup-python@v5
