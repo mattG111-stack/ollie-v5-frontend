@@ -49,7 +49,7 @@ export default function DevelopmentCheck({propertyId,lat,lng}:{propertyId:number
         {check?.saved_at&&<span style={{fontSize:13,color:C.good}}>✓ Saved to this property · {new Date(check.saved_at).toLocaleDateString("en-NZ")}</span>}
       </div>
       <div role="status" aria-live="polite" style={{fontSize:13,color:C.label,marginTop:10}}>
-        {unavailable?"Development checks are not connected yet.":check?.status==="pending"?"A check has already been requested. No second request will be purchased.":check?.status==="failed"?"The previous check did not complete. An administrator must review it before another paid attempt.":check?.status==="expired"?"This saved check is unavailable. No automatic refresh has been purchased.":!open&&check?.status==="completed"?"Reopens the saved result without buying another check.":null}
+        {unavailable?(lat==null||lng==null?"A reliable map location is needed before checking this property.":"Development checks are not connected yet."):check?.status==="pending"?"A check has already been requested. No second request will be purchased.":check?.status==="failed"?"The previous check did not complete. An administrator must review it before another paid attempt.":check?.status==="expired"?"This saved check is unavailable. No automatic refresh has been purchased.":!open&&check?.status==="completed"?"Reopens the saved result without buying another check.":null}
       </div>
       {error&&<p role="alert" style={{color:C.danger,fontSize:13}}>{error}</p>}
       {open&&result&&<div style={{marginTop:20}}>
