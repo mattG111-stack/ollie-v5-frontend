@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const context={exports:{}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('lib/development.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,context);
+const {developmentFeatureKind:kind,developmentCrossingText:text}=context.exports;
+assert.equal(kind({network:'wastewater'}),'wastewater');
+assert.equal(kind({network:'stormwater'}),'stormwater');
+assert.equal(kind({network:'water'}),'water');
+assert.equal(kind({},'Polygon'),'parcel');
+assert.equal(kind({network:'<script>'}),'other');
+assert.equal(text({parcel:{found:false}}),'No parcel returned for this location');
+assert.equal(text({parcel:{found:true},council:{pipe_feed_available:false}}),'Council pipe coverage unavailable');
+assert.equal(text({parcel:{found:true}}),'Pipe crossings not confirmed');
+assert.equal(text({parcel:{found:true},subdivision_summary:{has_pipe_crossing_parcel:false}}),'No crossings recorded in the supplied data');
+assert.equal(text({parcel:{found:true},subdivision_summary:{has_pipe_crossing_parcel:true,crossing_pipe_count:2}}),'2 recorded pipe crossings');
+console.log('PASS: saved development map classification and conservative missing/partial coverage labels.');
