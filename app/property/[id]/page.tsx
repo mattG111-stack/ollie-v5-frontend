@@ -19,6 +19,7 @@ import PhotoStrip from "@/components/PhotoStrip";
 import SchoolsNearby from "@/components/SchoolsNearby";
 import BuyersAgent from "@/components/BuyersAgent";
 import ValueAdd from "@/components/ValueAdd";
+import DevelopmentCheck from "@/components/DevelopmentCheck";
 import { C, Card, CardTitle, Eyebrow, HeroChip, MONO, Note, Row, SpecTile } from "@/components/apex";
 import { ComparableSale, ComparablesResponse, ForSaleRow, HistoryResponse, api } from "@/lib/api";
 import { isPriceGuide, askingText, fmtArea, fmtDayDate, fmtEpoch, fmtMoneyExact as fmtMoney, fmtMoneyShort, fmtPct } from "@/lib/format";
@@ -912,6 +913,8 @@ function Inner({ id }: { id: string }) {
           <Note>{t("prop.locationNote")}</Note>
         </Card>
       )}
+
+      <DevelopmentCheck propertyId={p.id} lat={p.latitude} lng={p.longitude} />
 
       {/* ───────── SUN & SHADE ───────── */}
       {p.latitude != null && p.longitude != null && (
