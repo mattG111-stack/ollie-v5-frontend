@@ -3,6 +3,7 @@ import ContextQuestions from "@/components/ContextQuestions";
 
 import { SERIES as MD_SERIES, marketVerdict } from "@/lib/marketDirection";
 import type { MetricKey } from "@/lib/marketDirection";
+import { monthLabel as periodMonthLabel, readingCopy } from "@/lib/marketPeriods";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import AppShell from "@/components/AppShell";
@@ -34,6 +35,7 @@ type MethodResult = {
 type MonthPoint = {
   month: string; sales: number; median_days: number | null;
   sale_vs_cv: number | null; median_price: number | null;
+  window_start?: string | null; window_end?: string | null; pooled_sales?: number;
 };
 
 type BedSeries = {
@@ -403,9 +405,7 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
         {s
           ? `median ${s.median_sold != null ? "sold" : "asking"} · ${s.active_listings} live · `
             + `${s.sold_count} sold `
-            + (s.from_year && s.to_year
-                ? (s.from_year === s.to_year ? `in ${s.to_year}` : `${s.from_year}–${s.to_year}`)
-                : "")
+            + (windowLabel(s) ?? "")
           : "…"}
       </div>
 
@@ -630,13 +630,14 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
   // The part-counted month stays on the chart, dashed, and out of both.
   const headlineValue = V.value;
   const headlineMonth = V.index >= 0 ? pts[V.index]?.month : undefined;
+  const reading = readingCopy(pts, V, metric, s.current_month);
   const zeroY = metric === "sale_vs_cv" && lo < 0 && hi > 0 ? y(0) : null;
 
   return (
     <div className="mt-4 pt-4 border-t border-line/60">
-      <div className="flex items-center justify-between gap-3 mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
         <div className="text-[11px] uppercase tracking-wider text-muted font-semibold">
-          Where the market is heading
+          Recent recorded sales
         </div>
         <div className="flex gap-1">
           {SERIES.map((x2) => (
@@ -679,16 +680,18 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
         <div className="text-xs text-muted py-6">
           Not enough {picked ? `${picked.label} ` : ""}sales to chart {spec.label.toLowerCase()}
           {picked ? " for this size" : ""}. Try another measure or bedroom count.
+          {headlineMonth && <p className="mt-1">Latest usable reading: {reading.period}.</p>}
+          {reading.notice && <p className="mt-1">{reading.notice}</p>}
         </div>
       ) : (
       <>
-      <div className="flex items-baseline gap-2">
+      <div className="flex flex-wrap items-baseline gap-2">
         <div className="font-display text-2xl font-bold tabular-nums">
           {headlineValue == null ? "—" : fmtV(headlineValue)}
         </div>
         {headlineMonth && (
           <div className="text-[11px] text-faint">
-            3 months to {monthShort(headlineMonth)}
+            {reading.period}
           </div>
         )}
         {/* The arrow points where the NUMBER went; the colour and the word say
@@ -701,11 +704,12 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
             of what it means. */}
         <div className={`text-xs font-semibold ${
           flat ? "text-faint" : improving ? "text-under" : "text-danger"}`}>
-          {V.thin ? ""
-            : flat ? V.word
-            : `${V.arrow} ${V.word} vs the ${V.monthsBack} months before`}
+          {V.thin ? "" : `${flat ? "" : V.arrow + " "}${reading.movement}`}
         </div>
       </div>
+      <p className="text-xs text-muted mt-1">{reading.comparison}</p>
+      {reading.notice && <p className="text-xs text-amber-800 mt-1" role="note">{reading.notice}</p>}
+      {reading.partial && <p className="text-[11px] text-faint mt-1">{reading.partial}</p>}
 
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="mt-1 overflow-visible"
            role="img" aria-label={`${spec.label} by month`}>
@@ -752,7 +756,8 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
  *  looks like one of them is broken. */
 function windowLabel(s: SuburbStats | null): string | undefined {
   if (!s?.from_year || !s?.to_year) return undefined;
-  return s.from_year === s.to_year ? `in ${s.to_year}` : `${s.from_year}–${s.to_year}`;
+  const years = s.from_year === s.to_year ? `in ${s.to_year}` : `${s.from_year}–${s.to_year}`;
+  return s.latest_month ? `${years} · latest recorded sale ${periodMonthLabel(s.latest_month)}` : years;
 }
 
 function monthShort(m: string): string {
