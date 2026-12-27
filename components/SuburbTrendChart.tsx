@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useT } from "@/lib/i18n";
+import { annualPeriod } from "@/lib/marketPeriods";
 import { useIsMobile } from "./AppShell";
 import {
   Area,
@@ -152,6 +153,11 @@ export default function SuburbTrendChart({ yearly, suburb }: Props) {
         </div>
       </div>
 
+      <p className="text-xs text-muted mb-3">
+        Annual median sale price: {annualPeriod(last.year, partialTail, last.through_month)} compared with {annualPeriod(prev.year, prev.partial, prev.through_month)}.
+        {" "}{last.count} recorded sales versus {prev.count}.
+      </p>
+
       <div style={{ width: "100%", height: 280 }}>
         <ResponsiveContainer>
           <ComposedChart data={rows} margin={{ top: 10, right: 24, left: 8, bottom: 8 }}>
@@ -221,6 +227,7 @@ export default function SuburbTrendChart({ yearly, suburb }: Props) {
       </div>
 
       <div className="text-[11px] text-faint mt-2">
+        <p className="mb-1">Annual figures and recent rolling readings cover different periods and can move in different directions.</p>
         {/* A fact about the market, not an account of how the chart is built:
             what this year has done so far, and how much it rests on. */}
         {!partialTail
