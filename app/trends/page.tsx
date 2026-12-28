@@ -791,7 +791,8 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
   const rows = s?.by_method ?? [];
   if (!s) return null;
 
-  const best = s.best_method ? METHOD_LABEL[s.best_method] ?? s.best_method : null;
+  const level = s.best_edge_pp != null && s.best_edge_pp < 0.1;
+  const best = s.best_method && !level ? METHOD_LABEL[s.best_method] ?? s.best_method : null;
   const pct = (v: number | null | undefined) =>
     v == null ? "—" : `${v >= 0 ? "+" : ""}${(v * 100).toFixed(1)}%`;
 
@@ -815,7 +816,7 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
           )}
         </div>
       ) : (
-        <div className="text-sm text-muted">{s.method_note ?? "Not enough sales to judge"}</div>
+        <div className="text-sm text-muted">{level ? "Recorded results are effectively level; no clear leading method." : s.method_note ?? "Not enough sales to judge"}</div>
       )}
 
       {rows.length > 0 && (
@@ -832,7 +833,7 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
             </thead>
             <tbody>
               {rows.map((m) => {
-                const isBest = m.method === s.best_method;
+                const isBest = !!best && m.method === s.best_method;
                 const thin = (m.cv_sales ?? m.sales) < 5;
                 return (
                   <tr key={m.method} className="border-t border-line/50">

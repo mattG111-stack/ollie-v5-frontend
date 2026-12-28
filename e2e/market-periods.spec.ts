@@ -56,6 +56,8 @@ test('real API keeps the selected summary, chart and methods on one population',
  await page.goto('/trends?suburb=Mount%20Eden');
  const res=await response;expect(res.status()).toBe(200);
  const stats=await res.json();expect(stats.analysis_window).toBe('recent');expect(stats.sold_count).toBeGreaterThan(0);
+ expect(stats.best_edge_pp).not.toBeNull();expect(stats.best_edge_pp).toBeLessThan(0.1);
+ await expect(page.getByText('Recorded results are effectively level; no clear leading method.',{exact:true})).toBeVisible();
  expect(stats.by_method.reduce((n:number,m:{sales:number})=>n+m.sales,0)).toBe(stats.sold_count);
  const total=page.getByRole('row').filter({hasText:'All methods'});
  await expect(total).toContainText(String(stats.sold_count));
