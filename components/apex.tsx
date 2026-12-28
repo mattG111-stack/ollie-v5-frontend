@@ -80,6 +80,7 @@ export function Row({
     <div
       style={{
         display: "flex",
+        flexWrap: "wrap",
         justifyContent: "space-between",
         alignItems: "center",
         gap: 20,
@@ -87,10 +88,10 @@ export function Row({
         borderBottom: last ? undefined : `1px solid ${C.divider}`,
       }}
     >
-      <span style={{ fontSize: 15, color: C.label, flexShrink: 0 }}>{label}</span>
+      <span style={{ fontSize: 15, color: C.label, flex: "1 1 180px", minWidth: 0 }}>{label}</span>
       <span
         className="tnum"
-        style={{ fontSize: 16, fontWeight: strong ? 800 : 600, color, textAlign: "right" }}
+        style={{ fontSize: 16, fontWeight: strong ? 800 : 600, color, textAlign: "right", marginLeft: "auto", minWidth: 0, overflowWrap: "anywhere" }}
       >
         {value}
       </span>

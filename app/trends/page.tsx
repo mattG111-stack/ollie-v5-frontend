@@ -383,13 +383,13 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
   const bath = s?.effects.find((e) => e.key === "bathroom");
 
   return (
-    <div data-testid="suburb-period-summary" className="bg-white border border-line rounded-card shadow-soft p-5 flex flex-col">
+    <div data-testid="suburb-period-summary" className="min-w-0 bg-white border border-line rounded-card shadow-soft p-5 flex flex-col">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="text-[11px] uppercase tracking-wider text-faint font-semibold">{suburb}</div>
         {years.length > 0 && (
           <select
             aria-label="Sales period"
-            className="text-xs border border-line rounded px-2 py-1 bg-white"
+            className="min-w-0 max-w-full text-xs border border-line rounded px-2 py-1 bg-white"
             style={{ fontSize: 16 }}   /* under 16px iOS zooms the page on focus */
             value={recent ? "recent" : span == null ? "" : String(span)}
             onChange={(e) => { setRecent(e.target.value === "recent"); setSpan(e.target.value === "recent" || e.target.value === "" ? null : Number(e.target.value)); }}
