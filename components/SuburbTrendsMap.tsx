@@ -89,9 +89,8 @@ export default function SuburbTrendsMap({ suburb, ptype, height = "70vh" }: { su
       try {
       const type = ptype ? `&ptype=${encodeURIComponent(ptype)}` : "";
       const q = encodeURIComponent(suburb);
-      // months=0 means "all of it" — send no window rather than a zero the
-      // backend would reject.
-      const win = months > 0 ? `&sold_months=${months}` : "&sold_months=120";
+      // Zero explicitly requests all recorded years; 120 months is not "All".
+      const win = `&sold_months=${months}`;
       const [sale, sold] = await Promise.all([
         api<Resp>(`/api/properties/map?dataset=for_sale&suburb=${q}${type}`, {signal:controller.signal}),
         api<Resp>(`/api/properties/map?dataset=sold&suburb=${q}${win}${type}`, {signal:controller.signal}),

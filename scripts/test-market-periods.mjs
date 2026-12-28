@@ -9,6 +9,11 @@ async function load(name){
 }
 try{
  const {marketVerdict}=await load('marketDirection');
+ const {seriesPath}=await load('seriesPath');
+ assert.equal(seriesPath([null,10,20],i=>i*10,v=>v),'M10,10 L20,20');
+ assert.equal(seriesPath([10,null,20],i=>i*10,v=>v),'M0,10 M20,20');
+ assert.equal(seriesPath([null,null],i=>i,v=>v),'');
+ assert.equal(seriesPath([10,NaN,20],i=>i,v=>v),'M0,10 M2,20');
  const {readingCopy,readingWords,readingPeriod,annualPeriod}=await load('marketPeriods');
  const months=Array.from({length:12},(_,i)=>({month:`2026-${String(i+1).padStart(2,'0')}`}));
  const values=[null,null,2063000,2063000,2063000,2063000,1875000,1841000,1610000,null,null,9999999];

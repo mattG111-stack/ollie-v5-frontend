@@ -599,15 +599,7 @@ function Inner({ id }: { id: string }) {
 
           {p.buy_price != null && !p.is_premium && (
             <Note>
-              {t("prop.buyPriceBasedOn", {
-                basis:
-                  p.comp_tier != null && p.comps_matched
-                    ? (p.comps_matched === 1
-                        ? t("prop.compsNearby", { n: p.comps_matched })
-                        : t("prop.compsNearbyPlural", { n: p.comps_matched }))
-                    : t("prop.noComps"),
-              })}
-              .
+              The estimated buy price is an illustrative negotiating scenario, not an agreed purchase price. The valuation and comparable sales are shown separately.
             </Note>
           )}
 

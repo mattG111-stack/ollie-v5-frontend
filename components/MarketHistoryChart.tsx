@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { fmtMoneyShort } from "@/lib/format";
 import { useT } from "@/lib/i18n";
+import { seriesPath } from "@/lib/seriesPath";
 
 /* Market pulse over time — the pulse tiles answer "right now", this answers
  * "which way is it moving". A price line (left axis, $) with a count as bars
@@ -24,6 +25,7 @@ type Point = {
   median_value: number | null;
   median_days_to_sell: number | null;
   underpriced: number;
+  price_count?: number;
 };
 type History = { region: string; points: Point[]; basis?: string };
 
@@ -59,9 +61,7 @@ export default function MarketHistoryChart({ region = "Auckland", height = 210 }
     const maxCount = Math.max(...pts.map((p) => p.listing_count), 1);
     const x = (i: number) => padL + (i * (W - padL - padR)) / (pts.length - 1);
     const y = (v: number) => padT + (1 - (v - lo) / (hi - lo || 1)) * (H - padT - padB);
-    const line = (key: "median_asking" | "median_value") =>
-      pts.map((p, i) => (p[key] == null ? null : `${i === 0 ? "M" : "L"}${x(i)},${y(p[key]!)}`))
-        .filter(Boolean).join(" ");
+    const line = (key: "median_asking" | "median_value") => seriesPath(pts.map(p => p[key]), x, y);
     return { W, H, padB, x, y, maxCount, askPath: line("median_asking"), valPath: line("median_value") };
   }, [pts]);
 
@@ -72,12 +72,13 @@ export default function MarketHistoryChart({ region = "Auckland", height = 210 }
       </div>
     );
   }
+  if (pts && !geom) return <p className="text-sm text-muted">No usable prices or valuations are available for this series.</p>;
   if (!pts || !geom) {
     return <div style={{ height, background: "#F6F8FB", borderRadius: 12 }} />;
   }
 
   const sales = basis === "sales";
-  const priceLabel = sales ? t("today.medianSold") : t("today.medianAsking");
+  const priceLabel = sales ? "Median recorded sale price" : "Median fixed asking price";
   const countLabel = sales ? t("today.salesPerMonth") : t("today.activeListings");
   const at = (p: Point) => p.label || p.batch_date;
 
@@ -113,6 +114,11 @@ export default function MarketHistoryChart({ region = "Auckland", height = 210 }
           <Key color="#C9D2DD" label={countLabel} square />
         </div>
       </div>
+
+      <p className="text-xs text-muted mb-2">
+        {sales ? "Recorded sold prices by month; a different population from currently listed asking prices." : "Fixed asking prices from published listing updates."}
+        {shown.price_count != null && ` ${shown.price_count} ${sales ? "sales" : "fixed-price listings"} in this price reading.`}
+      </p>
 
       <svg viewBox={`0 0 ${geom.W} ${geom.H}`} preserveAspectRatio="none"
            style={{ width: "100%", height, display: "block", overflow: "visible" }}

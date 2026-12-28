@@ -6,7 +6,7 @@ import PersonalBrief from "@/components/PersonalBrief";
 import TodayAskBar from "@/components/TodayAskBar";
 import AppShell from "@/components/AppShell";
 import { PriceMover, TodayBrief, api } from "@/lib/api";
-import { fmtMoneyShort, fmtPct } from "@/lib/format";
+import { askingText, fmtMoneyShort, fmtPct } from "@/lib/format";
 import ValueAddDistricts from "@/components/ValueAddDistricts";
 import MarketHistoryChart from "@/components/MarketHistoryChart";
 import HeadlineDeals from "@/components/HeadlineDeals";
@@ -71,14 +71,14 @@ function AucklandMarketCard({data,error}: {data: TodayBrief | null; error: strin
               deltaFmt={(d) => `${d > 0 ? "+" : ""}${d.toLocaleString()}`}
             />
             <Kpi
-              label={t("today.medianAsking")}
+              label="Median fixed asking price"
               value={fmtMoneyShort(pulse.median_asking)}
-              delta={pulse.median_asking_change_pct}
-              deltaFmt={(d) => `${d > 0 ? "+" : ""}${(d * 100).toFixed(2)}%`}
+              note={pulse.asking_count != null ? `${pulse.asking_count} verified fixed-price listings` : "Fixed-price sample only"}
             />
             <Kpi
               label={t("today.medianDom")}
               value={pulse.median_predicted_dom ? `${Math.round(pulse.median_predicted_dom)} ${t("today.days")}` : "—"}
+              note="Model prediction, not observed selling time"
             />
             <KpiLink
               href="/underpriced"
@@ -96,7 +96,7 @@ function AucklandMarketCard({data,error}: {data: TodayBrief | null; error: strin
             />
           </div>
 
-      <p className="text-xs text-muted mt-4">Compared with the previous market update</p>
+      <p className="text-xs text-muted mt-4">{pulse.as_of ? `Published market update: ${pulse.as_of}. ` : ""}Listing-count change is compared with the previous published update.</p>
       <Link href="/trends" className="inline-block text-sm text-blue underline mt-3">Explore suburb trends →</Link>
     </>}
   </section>;
@@ -216,7 +216,7 @@ function Inner({data}: {data: TodayBrief | null}) {
                 <div className="font-display font-bold text-xl">{s.opportunity_score_pct?.toFixed(0) ?? "—"}</div>
                 <div className="text-[10px] uppercase tracking-wide text-faint">{t("today.buyScore")}</div>
                 <div className="text-xs text-muted mt-1">
-                  {t("today.asking")} <span className="text-text font-medium">{fmtMoneyShort(s.asking_price)}</span> · {t("today.est")}{" "}
+                  Listing <span className="text-text font-medium">{askingText(s.asking_price,s.listing_type,t,true,false,s.asking_basis)}</span> · {t("today.est")}{" "}
                   <span className="text-text font-medium">{fmtMoneyShort(s.market_value)}</span>
                 </div>
               </div>
@@ -234,17 +234,20 @@ function Kpi({
   delta,
   deltaFmt,
   tone,
+  note,
 }: {
   label: string;
   value: string;
   delta?: number | null;
   deltaFmt?: (d: number) => string;
   tone?: "bad-when-zero";
+  note?: string;
 }) {
   return (
     <div>
       <div className="text-[10px] uppercase tracking-wider text-faint font-semibold">{label}</div>
       <div className="font-display text-2xl font-bold mt-1 tnum">{value}</div>
+      {note && <p className="text-xs text-muted mt-1">{note}</p>}
       {delta != null && deltaFmt && (
         <div
           className="text-xs mt-0.5 tnum"

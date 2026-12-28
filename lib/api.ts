@@ -493,6 +493,7 @@ export interface MarketPulse {
   median_predicted_dom: number | null;
   listings_change: number | null;
   median_asking_change_pct: number | null;
+  asking_count?: number; predicted_days_count?: number; as_of?: string | null;
 }
 
 export interface WeekChanges {
@@ -514,6 +515,7 @@ export interface TodayBrief {
     suburb: string | null;
     property_type: string | null;
     asking_price: number | null;
+    asking_basis?: string | null; listing_type?: string | null;
     market_value: number | null;
     opportunity_score_pct: number | null;
     is_underpriced: boolean;
@@ -756,6 +758,7 @@ export interface TrendPoint {
   median_asking: number | null;
   median_market_value: number | null;
   listing_count: number;
+  asking_count?: number; valued_count?: number;
 }
 
 export interface SuburbTrend {
@@ -767,6 +770,7 @@ export interface SuburbTrend {
   sample_property_id: number | null;
   listing_count: number | null;
   median_asking_current: number | null;
+  asking_count?: number;
   /** The same two series computed from the sold records held here, rather than
    *  scraped off a listing. Null when there are too few sales to draw. */
   sold_yearly_json: string | null;
