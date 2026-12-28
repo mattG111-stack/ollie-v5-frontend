@@ -273,6 +273,7 @@ function Inner() {
                       <Sparkline values={data.points.map((p) => p.median_market_value)} width={400} height={70} color="#606D80" />
                     </div>
                   </div>
+                  <div className="max-w-full overflow-x-auto" role="region" aria-label="Published listing snapshot table" tabIndex={0}>
                   <table className="w-full text-sm mt-3">
                     <thead className="bg-paper text-[10.5px] uppercase tracking-wider text-faint font-semibold">
                       <tr>
@@ -293,6 +294,7 @@ function Inner() {
                       ))}
                     </tbody>
                   </table>
+                  </div>
                 </>
               ) : (
                 <div className="text-sm text-muted">

@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {CUSTOMER,signIn} from './helpers';
 import {fmtMoneyShort} from '../lib/format';
 
-for(const width of [390,1280])test(`suburb periods stay explicit across every measure at ${width}px`,async({page})=>{
+for(const width of [360,390,1280])test(`suburb periods stay explicit across every measure at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1000});
  const counts=[2,1,1,3,1,3,7,3,1,1,0,0];
  const prices=[null,null,null,null,null,2063000,1875000,1841000,1610000,null,null,null];
@@ -25,7 +25,7 @@ for(const width of [390,1280])test(`suburb periods stay explicit across every me
   {method:'negotiation',sales:10,median_price:1697500,median_vs_cv:-.07037,median_days:41,cv_sales:10,timing_sales:10}],
  }}));
  await page.route('**/api/dashboards/suburb-trend?**',route=>route.fulfill({json:{
-  suburb:'Riverhead',region:'Auckland',points:[],trend_source:'sold',
+  suburb:'Riverhead',region:'Auckland',listing_count:27,asking_count:0,points:[{batch_id:1,batch_date:'2026-12-19',listing_count:25,median_asking:null,median_market_value:1500000,asking_count:0,valued_count:25},{batch_id:2,batch_date:'2026-12-26',listing_count:27,median_asking:null,median_market_value:1550892,asking_count:0,valued_count:27}],trend_source:'sold',
   sold_yearly_json:JSON.stringify({points:[{year:2025,median:1421250,count:8,change_pct:0},{year:2026,median:1690000,count:23,change_pct:18.9,partial:true,through_month:10}]}),
  }}));
  await signIn(page,CUSTOMER);await page.goto('/trends?suburb=Riverhead');
@@ -47,7 +47,9 @@ for(const width of [390,1280])test(`suburb periods stay explicit across every me
  await expect(page.getByText(/comes out ahead/)).toHaveCount(0);
  await expect(page.getByText(/Dec 2026 is incomplete and excluded from the comparison/)).toBeVisible();
  await expect(page.getByText(/softening|improving/)).toHaveCount(0);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await expect(page.getByRole('region',{name:'Published listing snapshot table'})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Published listing snapshot table'}).getByRole('row')).toHaveCount(3);
+ expect(await page.evaluate(()=>Math.max(document.body.scrollWidth,document.documentElement.scrollWidth)<=innerWidth+1)).toBe(true);
 });
 
 test('real API keeps the selected summary, chart and methods on one population',async({page})=>{
