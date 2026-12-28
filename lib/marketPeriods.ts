@@ -15,7 +15,7 @@ function shift(month: string, n: number): string {
 }
 export function readingPeriod(point: ReadingMonth | undefined, metric: string): string {
   if (!point) return "Period unavailable";
-  if (metric === "sales") return monthLabel(point.month);
+  if (metric === "sales" && point.pooled_sales == null) return monthLabel(point.month);
   const start = point.window_start ?? shift(point.month, -2);
   const end = point.window_end ?? point.month;
   return start === end ? monthLabel(end) : `${monthLabel(start)}–${monthLabel(end)}`;

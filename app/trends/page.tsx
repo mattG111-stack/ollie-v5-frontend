@@ -30,6 +30,7 @@ type Effect = {
 type MethodResult = {
   method: string; sales: number; median_price: number | null;
   median_vs_cv: number | null; median_days: number | null;
+  timing_sales?: number; cv_sales?: number;
 };
 
 type MonthPoint = {
@@ -59,6 +60,8 @@ type SuburbStats = {
   best_method: string | null;
   best_edge_pp: number | null;
   method_note: string | null;
+  analysis_window?: string; period_start?: string | null; period_end?: string | null;
+  timing_sales?: number; cv_sales?: number; asking_count?: number; method_unknown_sales?: number;
 };
 
 const METHOD_LABEL: Record<string, string> = {
@@ -67,6 +70,7 @@ const METHOD_LABEL: Record<string, string> = {
   tender: "Tender",
   deadline: "Deadline sale",
   fixed: "Asking price",
+  unknown: "Not recorded",
 };
 
 /** Where the page opens, in order of preference. Mount Wellington by choice.
@@ -205,6 +209,7 @@ function Inner() {
       {/* Map (for-sale + sold houses) + what moves value */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
         <div className="bg-white border border-line rounded-card shadow-soft p-3">
+          <p className="text-xs text-muted px-1 pb-2">Map counts show records with locations and follow the map’s time-range filter. The analysis beside it has its own selected sales period.</p>
           <SuburbTrendsMap key={`${suburb}:${ptype}`} suburb={suburb} ptype={ptype} />
         </div>
         <SuburbStatsPanel key={`${suburb}:${ptype}`}
@@ -221,7 +226,7 @@ function Inner() {
         <>
           {/* Top KPI strip */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
-            <Kpi label={t("trends.currentAsking")} value={fmtMoneyShort(data.median_asking_current)} />
+            <Kpi label="Median fixed asking price" value={fmtMoneyShort(data.median_asking_current)} note={data.asking_count != null ? `${data.asking_count} of ${data.listing_count ?? 0} current listings have a verified fixed asking price` : "Fixed-price sample only"} />
             <Kpi label={t("trends.liveListings")} value={data.listing_count?.toLocaleString() ?? "—"} />
             <Kpi label={t("trends.snapshotsSoFar")} value={String(data.points.length)} />
           </div>
@@ -311,11 +316,12 @@ function Inner() {
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
+function Kpi({ label, value, note }: { label: string; value: string; note?: string }) {
   return (
     <div className="bg-white border border-line rounded-card shadow-soft p-4">
       <div className="text-[10px] uppercase tracking-wider text-faint font-semibold">{label}</div>
       <div className="font-display text-2xl font-bold mt-1">{value}</div>
+      {note && <p className="text-xs text-muted mt-1">{note}</p>}
     </div>
   );
 }
@@ -330,6 +336,7 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
   // server defaults to (the newest year present), which is what the first load
   // asks for — the year list is not known until a reply arrives.
   const [span, setSpan] = useState<number | null>(null);
+  const [recent, setRecent] = useState(true);
   // Held separately from `s` so the picker keeps its full list of years while a
   // narrow window is selected; taking them from the current reply would shrink
   // the options to the years already chosen and there would be no way back out.
@@ -344,6 +351,7 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
     let alive = true;
     const controller = new AbortController();
     const q = new URLSearchParams({ suburb });
+    q.set("analysis_window", recent ? "recent" : "year");
     if (ptype) q.set("ptype", ptype);
     if (toYear != null && fromYear != null) {
       q.set("to_year", String(toYear));
@@ -360,7 +368,7 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
       .catch(() => { if (alive) { setS(null); setError(true); } })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; controller.abort(); };
-  }, [suburb, ptype, toYear, fromYear, retry]);
+  }, [suburb, ptype, toYear, fromYear, retry, recent]);
 
   // Reset to the default window when the suburb changes — a span that made
   // sense in a suburb with ten years of sales is misleading in one with two.
@@ -375,17 +383,18 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
   const bath = s?.effects.find((e) => e.key === "bathroom");
 
   return (
-    <div className="bg-white border border-line rounded-card shadow-soft p-5 flex flex-col">
+    <div data-testid="suburb-period-summary" className="bg-white border border-line rounded-card shadow-soft p-5 flex flex-col">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="text-[11px] uppercase tracking-wider text-faint font-semibold">{suburb}</div>
-        {years.length > 1 && (
+        {years.length > 0 && (
           <select
-            aria-label="Years of sales to include"
+            aria-label="Sales period"
             className="text-xs border border-line rounded px-2 py-1 bg-white"
             style={{ fontSize: 16 }}   /* under 16px iOS zooms the page on focus */
-            value={span == null ? "" : String(span)}
-            onChange={(e) => setSpan(e.target.value === "" ? null : Number(e.target.value))}
+            value={recent ? "recent" : span == null ? "" : String(span)}
+            onChange={(e) => { setRecent(e.target.value === "recent"); setSpan(e.target.value === "recent" || e.target.value === "" ? null : Number(e.target.value)); }}
           >
+            <option value="recent">Latest comparable period</option>
             <option value="">{years[0]} only</option>
             {[2, 3, 5, 10].map((n) => {
               const first = years[0] - n + 1;
@@ -400,10 +409,10 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
           </select>
         )}
       </div>
-      <div className="font-display text-3xl font-bold mt-0.5">{money(s?.median_sold ?? s?.median_asking)}</div>
+      <div className="font-display text-3xl font-bold mt-0.5">{money(s?.median_sold)}</div>
       <div className="text-xs text-muted mt-0.5">
         {s
-          ? `median ${s.median_sold != null ? "sold" : "asking"} · ${s.active_listings} live · `
+          ? `median sold · ${s.active_listings} currently live · `
             + `${s.sold_count} sold `
             + (windowLabel(s) ?? "")
           : "…"}
@@ -423,14 +432,14 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
           moment that suite is able to run at all. */}
       <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-3 gap-2.5 mt-4">
         <StatTile
-          k="Sales this month"
-          v={s ? String(s.sales_this_month) : "—"}
-          sub={monthLabel(s)}
+          k="Recorded sales"
+          v={s ? String(s.sold_count) : "—"}
+          sub={windowLabel(s)}
         />
         <StatTile k="Median days to sell" v={s?.median_days != null ? String(Math.round(s.median_days)) : "—"}
-          sub={windowLabel(s)} />
+          sub={`${windowLabel(s) ?? ""}${s?.timing_sales != null ? ` · ${s.timing_sales} sales with timing` : ""}`} />
         <StatTile k="Sale vs CV" v={s?.sale_vs_cv != null ? `${s.sale_vs_cv >= 0 ? "+" : ""}${(s.sale_vs_cv * 100).toFixed(1)}%` : "—"}
-          sub={windowLabel(s)}
+          sub={`${windowLabel(s) ?? ""}${s?.cv_sales != null ? ` · ${s.cv_sales} sales with usable CV` : ""}`}
           color={s?.sale_vs_cv != null ? (s.sale_vs_cv >= 0 ? "#176B57" : "#DC2626") : undefined} />
       </div>
 
@@ -476,7 +485,7 @@ function SuburbStatsPanel({ suburb, ptype, trend }:
         instead of showing a number.
       </div>
 
-      <MarketDirection s={s} />
+      {recent && <MarketDirection s={s} />}
 
       <SalesMethod s={s} />
 
@@ -545,13 +554,17 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
   const spec = SERIES.find((x) => x.key === metric)!;
   if (!s || (s.monthly ?? []).length < 3) return null;
 
-  const raw = pts.map((p) => (metric === "sales" ? p.sales : p[metric]));
-  const known = raw.map((v, i) => [i, v] as const).filter(([, v]) => v != null) as [number, number][];
+  const raw = pts.map((p, i) => (metric === "sales"
+    ? (p.pooled_sales ?? pts.slice(Math.max(0, i - 2), i + 1).reduce((n, x) => n + x.sales, 0))
+    : p[metric]));
+  const selectedIndex = s?.analysis_window === "recent" && s.period_end
+    ? pts.findIndex(p => p.month === s.period_end) : -1;
+  const known = raw.map((v, i) => [i, v] as const).filter(([i, v]) => v != null && (selectedIndex < 0 || i <= selectedIndex)) as [number, number][];
   // Not enough of THIS metric for THIS bedroom count — 5-bed homes may sell
   // often enough to price but not often enough to time. Say so in place of the
   // chart and keep the buttons on screen; unmounting the panel would take the
   // controls away with it and strand whoever just pressed one.
-  const thin = known.length < 3;
+  const thin = known.length === 0 || (selectedIndex >= 0 && raw[selectedIndex] == null);
 
   // The current month is only part-counted, so it must not drive the verdict:
   // three sales into August against twelve in a finished month reads as a
@@ -571,7 +584,7 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
   // By CALENDAR month, with the part-counted month nulled out — the verdict
   // steps back three months, so it needs the gaps, not a compacted list.
   const V = marketVerdict(
-    raw.map((v, i) => (i === partialIdx ? null : (v ?? null))), metric);
+    raw.map((v, i) => (i === partialIdx || (selectedIndex >= 0 && i > selectedIndex) ? null : (v ?? null))), metric);
   const { delta, improving, flat } = V;
 
   const W = 440, H = 92, PAD = 6;
@@ -630,7 +643,7 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
   // The part-counted month stays on the chart, dashed, and out of both.
   const headlineValue = V.value;
   const headlineMonth = V.index >= 0 ? pts[V.index]?.month : undefined;
-  const reading = readingCopy(pts, V, metric, s.current_month);
+  const reading = readingCopy(pts.map((p, i) => ({...p, pooled_sales: p.pooled_sales ?? pts.slice(Math.max(0, i - 2), i + 1).reduce((n, x) => n + x.sales, 0)})), V, metric, s.current_month);
   const zeroY = metric === "sale_vs_cv" && lo < 0 && hi > 0 ? y(0) : null;
 
   return (
@@ -686,7 +699,7 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
       ) : (
       <>
       <div className="flex flex-wrap items-baseline gap-2">
-        <div className="font-display text-2xl font-bold tabular-nums">
+        <div data-testid="recent-reading-value" className="font-display text-2xl font-bold tabular-nums">
           {headlineValue == null ? "—" : fmtV(headlineValue)}
         </div>
         {headlineMonth && (
@@ -736,10 +749,10 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
         <span>{monthShort(pts[pts.length - 1].month)}{hasPartial && " · part month"}</span>
       </div>
       <div className="text-[11px] text-faint mt-1">
-        {spec.label} ·{" "}
+        {spec.label} · rolling selected-period readings ·{" "}
         {picked
           ? `${picked.label} homes only · ${picked.sales} sales`
-          : "every home sold here"}
+          : "recorded sales in this scope"}
         {picked && ". A month with fewer than three sales of this size is left off the line."}
       </div>
       </>
@@ -755,6 +768,8 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
  *  one month at a time. Unlabelled, a tile reading 45 beside a chart reading 38
  *  looks like one of them is broken. */
 function windowLabel(s: SuburbStats | null): string | undefined {
+  if (s?.period_start && s?.period_end) return s.period_start === s.period_end
+    ? periodMonthLabel(s.period_end) : `${periodMonthLabel(s.period_start)}–${periodMonthLabel(s.period_end)}`;
   if (!s?.from_year || !s?.to_year) return undefined;
   const years = s.from_year === s.to_year ? `in ${s.to_year}` : `${s.from_year}–${s.to_year}`;
   return s.latest_month ? `${years} · latest recorded sale ${periodMonthLabel(s.latest_month)}` : years;
@@ -783,7 +798,7 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
   return (
     <div className="mt-4 pt-4 border-t border-line/60">
       <div className="text-[11px] uppercase tracking-wider text-muted font-semibold mb-2">
-        Best way to sell here
+        Recorded sale methods · {windowLabel(s)}
       </div>
 
       {best ? (
@@ -791,7 +806,7 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
           <span className="font-semibold">{best}</span>
           {s.best_edge_pp != null && s.best_edge_pp >= 0.1 ? (
             <span className="text-muted">
-              {" "}achieves <span className="font-semibold text-text">
+              {" "}recorded a median <span className="font-semibold text-text">
                 {s.best_edge_pp.toFixed(1)} points
               </span>{" "}more against CV than the next best method
             </span>
@@ -818,7 +833,7 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
             <tbody>
               {rows.map((m) => {
                 const isBest = m.method === s.best_method;
-                const thin = m.sales < 5;
+                const thin = (m.cv_sales ?? m.sales) < 5;
                 return (
                   <tr key={m.method} className="border-t border-line/50">
                     {/* No marker beside the winning row. The sentence above
@@ -835,23 +850,29 @@ function SalesMethod({ s }: { s: SuburbStats | null }) {
                     <td className={`text-right tabular-nums font-semibold ${
                       m.median_vs_cv == null ? "text-faint"
                         : m.median_vs_cv >= 0 ? "text-under" : "text-danger"}`}>
-                      {pct(m.median_vs_cv)}
+                      {pct(m.median_vs_cv)}{m.cv_sales != null && <div className="text-[10px] text-muted font-normal">{m.cv_sales} sales</div>}
                     </td>
                     <td className="text-right tabular-nums text-muted">
                       {m.median_price != null ? fmtMoneyShort(m.median_price) : "—"}
                     </td>
                     <td className="text-right tabular-nums text-muted">
                       {m.median_days != null ? Math.round(m.median_days) : "—"}
+                      {m.timing_sales != null && <div className="text-[10px] text-muted">{m.timing_sales} with timing</div>}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
+            <tfoot><tr className="border-t border-line font-semibold">
+              <td className="py-2">All methods</td><td className="text-right">{s.sold_count}</td>
+              <td className="text-right">{pct(s.sale_vs_cv)}</td>
+              <td className="text-right">{s.median_sold != null ? fmtMoneyShort(s.median_sold) : "—"}</td>
+              <td className="text-right">{s.median_days != null ? Math.round(s.median_days) : "—"}</td>
+            </tr></tfoot>
           </table>
           <div className="text-[11px] text-faint mt-2">
-            Ranked on price against CV, not on price — CV is the only benchmark every
-            sale here shares. Rows marked * have too few sales to judge and are shown
-            for context only.
+            Only sales with a usable CV or recorded duration contribute to that measure. Rows marked * have too few sales to compare reliably. Missing methods remain “Not recorded”.
+            {" "}The All methods median uses the individual sales, not an average of the method medians.
           </div>
         </div>
       )}
