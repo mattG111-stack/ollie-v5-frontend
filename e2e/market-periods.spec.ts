@@ -32,10 +32,12 @@ for(const width of [360,390,1280])test(`suburb periods stay explicit across ever
  await expect(page.getByText('Recent recorded sales',{exact:true})).toBeVisible();
  await expect(page.getByText('Sale prices lower relative to CV',{exact:false})).toBeVisible();
  await expect(page.getByText('Jul 2026–Sep 2026 compared with Apr 2026–Jun 2026',{exact:true})).toBeVisible();
- await expect(page.getByText(/Latest usable reading ends Sep 2026/)).toBeVisible();
+ await expect(page.getByText('Showing Jul 2026–Sep 2026. Too few recent sales have a comparable CV to show a reliable trend.',{exact:true})).toBeVisible();
  await expect(page.getByText(/Annual median sale price: Jan–Oct 2026 \(year to date\) compared with Jan–Dec 2025/)).toBeVisible();
  await page.getByRole('button',{name:'Median price',exact:true}).click();
  await expect(page.getByText(/Median sale price lower/)).toBeVisible();
+ await expect(page.getByText('Showing Jul 2026–Sep 2026. More recent sales are too limited to show a reliable trend.',{exact:true})).toBeVisible();
+ await expect(page.getByText(/Latest usable reading|Later periods have insufficient/)).toHaveCount(0);
  await page.getByRole('button',{name:'Days to sell',exact:true}).click();
  await expect(page.getByText(/Selling faster/)).toBeVisible();
  await page.getByRole('button',{name:'Sales',exact:true}).click();

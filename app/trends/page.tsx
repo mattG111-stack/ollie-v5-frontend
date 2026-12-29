@@ -695,7 +695,7 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
         <div className="text-xs text-muted py-6">
           Not enough {picked ? `${picked.label} ` : ""}sales to chart {spec.label.toLowerCase()}
           {picked ? " for this size" : ""}. Try another measure or bedroom count.
-          {headlineMonth && <p className="mt-1">Latest usable reading: {reading.period}.</p>}
+          {headlineMonth && <p className="mt-1">Most recent period shown: {reading.period}.</p>}
           {reading.notice && <p className="mt-1">{reading.notice}</p>}
         </div>
       ) : (
