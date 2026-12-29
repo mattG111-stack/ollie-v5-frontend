@@ -32,9 +32,14 @@ export function readingCopy(points: ReadingMonth[], verdict: Verdict, metric: st
   const period = readingPeriod(latest, metric);
   const comparison = verdict.thin ? "Not enough earlier data for a comparison" : `${period} compared with ${readingPeriod(baseline, metric)}`;
   const stale = !!latest && !!currentMonth && latest.month < shift(currentMonth, -1);
+  const recentEvidence = metric === "median_days"
+    ? "Too few recent sales include a recorded selling time to show a reliable trend."
+    : metric === "sale_vs_cv"
+    ? "Too few recent sales have a comparable CV to show a reliable trend."
+    : "More recent sales are too limited to show a reliable trend.";
   return { period, comparison,
     movement: verdict.thin ? "" : readingWords(metric, verdict.delta, verdict.flat),
-    notice: stale ? `Latest usable reading ends ${monthLabel(latest.month)}. Later periods have insufficient recorded data for this measure.` : null,
+    notice: stale ? `Showing ${period}. ${recentEvidence}` : null,
     partial: !!currentMonth && points.some(p => p.month === currentMonth) ? `${monthLabel(currentMonth)} is incomplete and excluded from the comparison.` : null,
   };
 }

@@ -22,7 +22,7 @@ try{
  assert.equal(r.period,'Jul 2026–Sep 2026');
  assert.equal(r.comparison,'Jul 2026–Sep 2026 compared with Apr 2026–Jun 2026');
  assert.equal(r.movement,'Median sale price lower');
- assert.match(r.notice,/ends Sep 2026/);assert.match(r.partial,/Dec 2026 is incomplete/);
+ assert.equal(r.notice,'Showing Jul 2026–Sep 2026. More recent sales are too limited to show a reliable trend.');assert.match(r.partial,/Dec 2026 is incomplete/);
  assert.equal(readingPeriod({...months[5],window_start:'2026-01',window_end:'2026-06'},'median_price'),'Jan 2026–Jun 2026');
  assert.equal(readingPeriod(months[5],'sales'),'Jun 2026');
  assert.equal(readingPeriod({month:'2026-01',window_start:'2026-01',window_end:'2026-01'},'median_days'),'Jan 2026');
@@ -35,6 +35,17 @@ try{
   assert.equal(readingWords(metric,1,false),up);assert.equal(readingWords(metric,-1,false),down);assert.equal(readingWords(metric,0,true),flat);
   for(const delta of [-1,0,1])assert.doesNotMatch(readingWords(metric,delta,delta===0),/softening|improving/);
  }
+ for(const [metric,reason] of [
+ ['median_price','More recent sales are too limited to show a reliable trend.'],
+ ['sales','More recent sales are too limited to show a reliable trend.'],
+ ['median_days','Too few recent sales include a recorded selling time to show a reliable trend.'],
+ ['sale_vs_cv','Too few recent sales have a comparable CV to show a reliable trend.']]) {
+  const copy=readingCopy(months,v,metric,'2026-12');
+  assert.equal(copy.notice,`Showing ${copy.period}. ${reason}`);
+  assert.doesNotMatch(copy.notice,/usable reading|insufficient recorded data/);
+ }
+ const older=readingCopy([{month:'2025-03',window_start:'2024-10',window_end:'2025-03'}],{...v,index:0,thin:true},'median_price','2026-12');
+ assert.equal(older.notice,'Showing Oct 2024–Mar 2025. More recent sales are too limited to show a reliable trend.');
  const empty=readingCopy(months,marketVerdict(months.map(()=>null),'median_price'),'median_price','2026-12');
  assert.equal(empty.movement,'');assert.match(empty.comparison,/Not enough earlier data/);assert.equal(empty.notice,null);
  const current=readingCopy(months,marketVerdict(months.map((_,i)=>i===11?null:100+i),'median_days'),'median_days','2026-12');
