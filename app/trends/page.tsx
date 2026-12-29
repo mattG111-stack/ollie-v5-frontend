@@ -723,7 +723,6 @@ function MarketDirection({ s }: { s: SuburbStats | null }) {
         </div>
       </div>
       <p className="text-xs text-muted mt-1">{reading.comparison}</p>
-      {reading.notice && <p className="text-xs text-amber-800 mt-1" role="note">{reading.notice}</p>}
       {reading.partial && <p className="text-[11px] text-faint mt-1">{reading.partial}</p>}
 
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} className="mt-1 overflow-visible"
